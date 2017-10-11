@@ -28,6 +28,10 @@ In order to connect to the main API you will need a client secret and access tok
 ```
 <br>
 
+# Connector, entity and subset
+The package is generally build upon connectors, entities and subsets. Where connector is your friend to handle resourses in form of entities and their subsets.
+<br>
+
 # Exception handling
 In order to stabilize your application we always recommend you to use proper exception handling when integrating with our package. However, our following code examples **may or may not** always incorporate this kind of information.
 
@@ -84,8 +88,12 @@ In order to stabilize your application we always recommend you to use proper exc
 # Search
 
 ```csharp
+    using FortnoxAPILibrary; 
+    using FortnoxAPILibrary.Connectors; 
+
     var customerConnector = new CustomerConnector();
-    customerConnector.AccessToken = "ABC";
+    customerConnector.ClientSecret = "ABC";
+    customerConnector.AccessToken = "DEF";
             
     // limit to 50
     customerConnector.Limit = 50;
@@ -106,6 +114,7 @@ In order to stabilize your application we always recommend you to use proper exc
     foreach (var item in customers.CustomerSubset)
     {
         // please not that this is a subset and not a full customer entity
+        // however you can always get the full entity from connector if needed
         Console.WriteLine(item.CustomerNumber);
     }
 ```
