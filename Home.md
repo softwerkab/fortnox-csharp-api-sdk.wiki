@@ -8,6 +8,7 @@ We recommend and support installation as nuget package. For more information and
 # Prerequisites
 .NET v4.5
 <br>
+<br>
 
 # Connection
 In order to connect to the main API you will need a client secret and access token. This information is provided to you by Fortnox when you register as developer. When working in a web environment with multiple users we recommend you to use either the second or third connection method.
@@ -26,6 +27,91 @@ In order to connect to the main API you will need a client secret and access tok
    connector.AccessToken = "";
 ```
 <br>
+
+# Exception handling
+In order to stabilize your application we always recommend you to use proper exception handling when integrating with our package. However, our following code examples **may or may not** always incorporate this kind of information.
+
+```csharp
+    var articleConnector = new ArticleConnector();
+    Articles articles;
+
+    try
+    {
+        articles = articleConnector.Find();
+    }
+    catch (Exception e)
+    {
+        // do something
+    }
+
+    if (articleConnector.HasError)
+    {
+        // do something else
+        // generally a user friendly message in Swedish
+        Console.WriteLine(articleConnector.Error.Message);
+    }
+```
+<br>
+
+# Crud
+
+```csharp
+    using FortnoxAPILibrary; 
+    using FortnoxAPILibrary.Connectors; 
+
+    var customerConnector = new CustomerConnector();
+    customerConnector.ClientSecret = "ABC";
+    customerConnector.AccessToken = "DEF";
+
+    // create a customer
+    var customer = new Customer();
+    customer.CustomerNumber = "123";
+    customer.Name = "Stefan Andersson";
+    customerConnector.Create(customer);
+
+    // read a customer
+    customer = customerConnector.Get("123");
+
+    // update a customer
+    customer.Name = "Stefan Karlsson";
+    customerConnector.Update(customer);
+
+    // delete a customer
+    customerConnector.Delete("123");
+```
+<br>
+
+# Search
+
+```csharp
+    var customerConnector = new CustomerConnector();
+    customerConnector.AccessToken = "ABC";
+            
+    // limit to 50
+    customerConnector.Limit = 50;
+
+    // sort
+    customerConnector.SortBy = Sort.By.Customer.CustomerNumber;
+    customerConnector.SortOrder = Sort.Order.Descending;
+
+    // do only incorporate modified in last week
+    customerConnector.LastModified = DateTime.Now.AddDays(-7);
+
+    // narrow by name
+    customerConnector.Name = "Stefan";
+
+    // get a list of customers
+    var customers = customerConnector.Find();
+
+    foreach (var item in customers.CustomerSubset)
+    {
+        // please not that this is a subset and not a full customer entity
+        Console.WriteLine(item.CustomerNumber);
+    }
+```
+<br>
+
+
 
 
 
