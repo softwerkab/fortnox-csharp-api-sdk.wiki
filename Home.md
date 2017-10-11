@@ -6,7 +6,7 @@ We recommend and support installation as nuget package. For more information and
 <br>
 
 # Prerequisites
-.NET v4.5
+.NET 4.5
 <br>
 <br>
 
@@ -26,10 +26,6 @@ In order to connect to the main API you will need a client secret and access tok
    ConnectionCredentials.ClientSecret = "";
    connector.AccessToken = "";
 ```
-<br>
-
-# Connector, entity and subset
-The package is generally build upon connectors, entities and subsets. Where connector is your friend to handle resourses in form of entities and their subsets.
 <br>
 
 # Exception handling
@@ -55,6 +51,11 @@ In order to stabilize your application we always recommend you to use proper exc
         Console.WriteLine(articleConnector.Error.Message);
     }
 ```
+<br>
+
+# Connector, entity and subset
+The package is generally built upon connectors, entities and subsets. Where connector is your friend to handle resourses in form of entities and subsets.
+<br>
 <br>
 
 # Crud
