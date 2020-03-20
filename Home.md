@@ -5,9 +5,16 @@ We recommend and support installation as nuget package. For more information and
 * PM> Install-Package Fortnox.NET.SDK
 <br>
 
+:warning: 
+Fortnox.NET.SDK NuGet is not currently updated due to some administration issues. Please download the last GitHub release and generate NuGet yourselves as a temporary solution.
+
 # Prerequisites
-.NET 4.5
+SDK is implemented with **.NET Standard 2.0**
 <br>
+Minimal prerequisites are are **.NET Framework 4.6.1** or **.Net Core 2.0**
+<br>
+<br>
+Check compatibility table for more details - https://docs.microsoft.com/en-us/dotnet/standard/net-standard
 <br>
 
 # Connection
@@ -109,10 +116,10 @@ The package is generally built upon connectors, entities and subsets. Where conn
     // narrow by name
     customerConnector.Name = "Stefan";
 
-    // get a list of customers
+    // get a list of customers with meta-data
     var customers = customerConnector.Find();
 
-    foreach (var item in customers.CustomerSubset)
+    foreach (var item in customers.Entities)
     {
         // please not that this is a subset and not a full customer entity
         // however you can always get the full entity from connector if needed
