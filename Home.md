@@ -128,7 +128,8 @@ The package is generally built upon connectors, entities and subsets. Where conn
 ```
 <br>
 
-
+Fortnox requires TLS protocol version 1.2+
+By default, SDK should use this protocol as well. If the connection can not be established, check the `ServicePointManager.SecurityProtocol` if it contains the protocol with required version.
 
 
 
