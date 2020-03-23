@@ -34,6 +34,9 @@ In order to connect to the main API you will need a client secret and access tok
    connector.AccessToken = "";
 ```
 <br>
+Fortnox requires TLS protocol version 1.2+ <br>
+By default, SDK should use this protocol as well. If the connection can not be established, check the `ServicePointManager.SecurityProtocol`. It should contain the `Tls12` or a `SystemDefault` value.
+
 
 # Exception handling
 In order to stabilize your application we always recommend you to use proper exception handling when integrating with our package. However, our following code examples **may or may not** always incorporate this kind of information.
@@ -61,7 +64,7 @@ In order to stabilize your application we always recommend you to use proper exc
 <br>
 
 # Connector, entity and subset
-The package is generally built upon connectors, entities and subsets. Where connector is your friend to handle resourses in form of entities and subsets.
+The package is generally built upon connectors, entities and subsets. Where connector is your friend to handle resources in form of entities and subsets.
 <br>
 <br>
 
@@ -127,10 +130,6 @@ The package is generally built upon connectors, entities and subsets. Where conn
     }
 ```
 <br>
-
-Fortnox requires TLS protocol version 1.2+
-By default, SDK should use this protocol as well. If the connection can not be established, check the `ServicePointManager.SecurityProtocol` if it contains the protocol with required version.
-
 
 
 
