@@ -5,8 +5,8 @@ We recommend and support installation as nuget package. For more information and
 * PM> Install-Package Fortnox.NET.SDK
 <br>
 
-:warning: 
-Fortnox.NET.SDK NuGet is not currently updated due to some administration issues. Please download the last GitHub release and generate NuGet yourselves as a temporary solution.
+NuGet Link - https://www.nuget.org/packages/Fortnox.NET.SDK/
+<br>
 
 # Prerequisites
 SDK is implemented with **.NET Standard 2.0**
