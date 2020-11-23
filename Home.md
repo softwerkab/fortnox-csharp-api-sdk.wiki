@@ -107,17 +107,17 @@ The package is generally built upon connectors, entities and subsets. Where conn
     customerConnector.AccessToken = "DEF";
             
     // limit to 50
-    customerConnector.Limit = 50;
+    customerConnector.Search.Limit = 50;
 
     // sort
-    customerConnector.SortBy = Sort.By.Customer.CustomerNumber;
-    customerConnector.SortOrder = Sort.Order.Descending;
+    customerConnector.Search.SortBy = Sort.By.Customer.CustomerNumber;
+    customerConnector.Search.SortOrder = Sort.Order.Descending;
 
     // do only incorporate modified in last week
-    customerConnector.LastModified = DateTime.Now.AddDays(-7);
+    customerConnector.Search.LastModified = DateTime.Now.AddDays(-7);
 
     // narrow by name
-    customerConnector.Name = "Stefan";
+    customerConnector.Search.Name = "Stefan";
 
     // get a list of customers with meta-data
     var customers = customerConnector.Find();
