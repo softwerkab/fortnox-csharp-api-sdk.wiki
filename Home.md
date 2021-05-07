@@ -35,9 +35,9 @@ var fortnoxClient = new FortnoxClient()
 	//Set custom http client or other settings
 	HttpClient = new HttpClient()
 	{
-		Timeout = Timespan.FromSeconds(10)
+		Timeout = TimeSpan.FromSeconds(10)
 	}
-}
+};
    
 //Getting connector
 var customerConnector = fortnoxClient.Get<CustomerConnector>();
@@ -114,7 +114,7 @@ var customer = new Customer()
 {
 	customer.CustomerNumber = "123",
 	customer.Name = "Stefan Andersson",
-}
+};
 
 customerConnector.Create(customer);
 
