@@ -21,10 +21,27 @@ Check compatibility table for more details - https://docs.microsoft.com/en-us/do
 
 
 # Connection
-In order to connect to the main API you will need a client secret and access token. This information is provided to you by Fortnox when you register as developer. 
+In order to connect to the main API you will need a **client-secret** and an **access-token**. 
 
-From version **v4.0.0** , `FortnoxClient` class was introduced to set default settings and credentials for connectors. It serves as a factory for creating connectors to specific resource.
-This makes it possible to inject your own HttpClient.
+The **client-secret** is provided to you when you create an app in your Fortnox developer portal. In order to get the **access-token**, you first need to obtain **API-code** (authorization code) by enabling your app (integration) in your regular Fortnox tenant. The **API-code** can then be easily exchanged for the non-expiring **access-token**.
+
+The exchange can be done easily by using `FortnoxAuthClient` class.
+
+```csharp
+var fortnoxAuthClient = new FortnoxAuthClient()
+{
+	//(Optional) Set custom http client or other settings
+	HttpClient = new HttpClient()
+	{
+		Timeout = TimeSpan.FromSeconds(10)
+	}
+}
+
+var accessToken = fortnoxAuthClient.Activate(apiCode, clientSecret);
+
+```
+
+Once the access-token is retrieved, the `FortnoxClient` is used as an entry point for all the requests. It serves as a factory for creating connectors to specific resource. The connectors can be accessed simply by a property.
 
 ```csharp
 var fortnoxClient = new FortnoxClient()
@@ -32,7 +49,7 @@ var fortnoxClient = new FortnoxClient()
 	//Set credentials
 	AccessToken = "",
 	ClientSecret = "",
-	//Set custom http client or other settings
+	//(Optional) Set custom http client or other settings
 	HttpClient = new HttpClient()
 	{
 		Timeout = TimeSpan.FromSeconds(10)
@@ -40,28 +57,10 @@ var fortnoxClient = new FortnoxClient()
 };
    
 //Getting connector
-var customerConnector = fortnoxClient.Get<CustomerConnector>();
+var customerConnector = fortnoxClient.CustomerConnector;
 ```
 
-For backwards compatibility, the static credentials and direct connector creation are still allowed but not recommended.
-Changes in static credentials are not applied to already created connectors.
-
-```csharp
-// static variable
-ConnectionCredentials.ClientSecret = "abc";
-ConnectionCredentials.AccessToken = "xyz"; 
-var connector = new CustomerConnector();
- 
-// instance variable
-var connector = new CustomerConnector();
-connector.ClientSecret = "abc";
-connector.AccessToken = "xyz";
-
-// combination
-ConnectionCredentials.ClientSecret = "abc";
-var connector = new CustomerConnector();
-connector.AccessToken = "xyz";
-```
+#### Security
 
 Fortnox requires TLS protocol version 1.2+
 
@@ -70,7 +69,7 @@ By default, SDK should use this protocol as well. If the connection can not be e
 
 # Exception handling
 
-From version **v4.0.0**, the connector does not keep information about the error anymore. Instead, two custom exceptions are thrown.
+The connectors does not keep information about the error anymore. Instead, two custom exceptions are thrown.
 
 - `FortnoxApiException` in case of server error response. Contains additional data about the response.
 - `NoResponseException` in case of no response from the server. Contains inner exception due to which no response was obtained.
@@ -88,16 +87,6 @@ catch (Exception ex)
 {
 	// do something
 	Console.WriteLine(ex.Message);
-}
-```
-
-In case of older version, the api errors were instead handled internally and propagated by connector's `Error` and `HasError` properties. Additional check like this was needed after every request.
-
-```csharp
-if (customerConnector.HasError)
-{
-	//Do something
-	Console.WriteLine(customerConnector.Error.Message);
 }
 ```
 
@@ -130,7 +119,7 @@ customerConnector.Delete("123");
 ```
 # Search
 
-From version 4.0.0, the search object is required by Find() method argument instead of connector property. Among other reasons, this prevents bugs caused by reusing connector and forgetting about configured search filter.
+Fortnox defines several parameters to filter and limit the list of retrieved entities for each resource endpoint. In SDK, they are aggregated to **Search** classes. Some parameters are common (e.g. Limit, Offset, Page, SortOrder), but unfortunately it is not 100% guaranteed to work for all of the endpoints due to server side inconsistency and limited documentation.
 
 ```csharp
 var searchSettings = new CustomerSearch()
@@ -166,34 +155,3 @@ foreach (var item in customers.Entities)
 
 The result of Find method is usually collection with metadata.
 The metadata provides information about the current and total pages.
-
-
-In previous versions, search settings were defined on connector, either through Search property, or in older versions, directly through connector.
-
-```csharp
-// limit to 50
-customerConnector.Search.Limit = 50;
-
-//select page
-customerConnector.Search.Page = 1; //by default
-
-// sort
-customerConnector.Search.SortBy = Sort.By.Customer.CustomerNumber;
-customerConnector.Search.SortOrder = Sort.Order.Descending;
-
-// do only incorporate modified in last week
-customerConnector.Search.LastModified = DateTime.Now.AddDays(-7);
-
-// narrow by name
-customerConnector.Search.Name = "Stefan";
-
-// get a list of customers with meta-data
-var customers = customerConnector.Find();
-
-foreach (var item in customers.Entities)
-{
-	// please note that this is a subset and not a full customer entity
-	// however you can always get the full entity using the connector's Get method if needed
- 	Console.WriteLine(item.CustomerNumber);
-}
-```
