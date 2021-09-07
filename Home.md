@@ -28,7 +28,7 @@ There are currently two auth workflows.
 - **StaticToken Auth** - legacy workflow, valid only for unpublished apps. Requires one time setup and resulting with never-expiring *GUID* access token
 - **Standard Auth** - standard OAuth2 workflow. More secure. Requires a simple web-server for end-user interaction and resulting in JWT access token and refresh token. 
 
-For more details about these workflows, check [Fortnox Auth](FortnoxAuth.md)
+For more details about these workflows, check [Fortnox Auth](FortnoxAuth)
 
 
 
