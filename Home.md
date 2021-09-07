@@ -5,10 +5,8 @@ We recommend and support installation as NuGet package. For more information and
 
 * PM> Install-Package Fortnox.NET.SDK
 
-  
 
 NuGet Link - https://www.nuget.org/packages/Fortnox.NET.SDK/
-
 
 
 # Prerequisites
@@ -21,43 +19,59 @@ Check compatibility table for more details - https://docs.microsoft.com/en-us/do
 
 
 # Connection
-In order to connect to the main API you will need a **client-secret** and an **access-token**. 
+In order to connect to the main API you will need an **access-token**. In case of old auth workflow, a **client-secret** is also required.
 
-The **client-secret** is provided to you when you create an app in your Fortnox developer portal. In order to get the **access-token**, you first need to obtain **API-code** (authorization code) by enabling your app (integration) in your regular Fortnox tenant. The **API-code** can then be easily exchanged for the non-expiring **access-token**.
+The **client-secret** is provided to you when you create an app in your Fortnox developer portal. In order to get the **access-token**, you need to follow the activation / authentication worfklow.
 
-The exchange can be done easily by using `FortnoxAuthClient` class.
+There are currently two auth workflows.
 
-```csharp
-var fortnoxAuthClient = new FortnoxAuthClient()
-{
-	//(Optional) Set custom http client or other settings
-	HttpClient = new HttpClient()
-	{
-		Timeout = TimeSpan.FromSeconds(10)
-	}
-}
+- **StaticToken Auth** - legacy workflow, valid only for unpublished apps. Requires one time setup and resulting with never-expiring *GUID* access token
+- **Standard Auth** - standard OAuth2 workflow. More secure. Requires a simple web-server for end-user interaction and resulting in JWT access token and refresh token. 
 
-var accessToken = fortnoxAuthClient.Activate(apiCode, clientSecret);
+For more details about these workflows, check [Fortnox Auth](.\FortnoxAuth.md)
 
-```
+
 
 Once the access-token is retrieved, the `FortnoxClient` is used as an entry point for all the requests. It serves as a factory for creating connectors to specific resource. The connectors can be accessed simply by a property.
 
+
+1) Wrap the credentials to an authorization class, depending on which authorization workflow you are using.
+
 ```csharp
-var fortnoxClient = new FortnoxClient()
-{
-	//Set credentials
-	AccessToken = "",
-	ClientSecret = "",
-	//(Optional) Set custom http client or other settings
-	HttpClient = new HttpClient()
-	{
-		Timeout = TimeSpan.FromSeconds(10)
-	}
-};
-   
-//Getting connector
+var authorization = new StaticAuth("your_static_accesstoken", "your_client_secret");
+```
+or
+```csharp
+var authorization = new StandardAuth("your_oauth_accesstoken");
+```
+
+2) Create Fortnox client providing the credentials.
+
+```csharp
+var fortnoxClient = new FortnoxClient(authorization);
 var customerConnector = fortnoxClient.CustomerConnector;
+```
+
+You can inject your own `HttpClient` to `FortnoxClient` through constructor or property. By doing this, you can handle the low-level connection settings or inject a connection mock.
+
+```csharp
+var customHttpClient = new HttpClient()
+{
+    Timeout = TimeSpan.FromSeconds(10)
+    // Other http client configuration //
+};
+
+var fortnoxClient = new FortnoxClient(authorization, customHttpClient);
+```
+
+By default, the `FortnoxClient` is throttling the requests to not trigger the API rate limit and avoid TooManyRequest error. Basically, the client executes only 4 requests per second. This can be turned off by an additional parameter in the constructor
+
+```csharp
+var fortnoxClient = new FortnoxClient(authorization, false)
+```
+or 
+```csharp
+var fortnoxClient = new FortnoxClient(authorization, yourhttpClient, false)
 ```
 
 #### Security
@@ -65,6 +79,76 @@ var customerConnector = fortnoxClient.CustomerConnector;
 Fortnox requires TLS protocol version 1.2+
 
 By default, SDK should use this protocol as well. If the connection can not be established, check the `ServicePointManager.SecurityProtocol`. It should contain the `Tls12` or a `SystemDefault` value.
+
+
+# Structure
+
+The package is generally built upon **connectors**, **entities** and **subsets**, where connector provides methods to handle resources in form of entities and subsets.
+**Search** data objects were added to aggregate filters and settings for Find methods.
+
+
+# CRUD
+
+```csharp
+// create a customer
+var customer = new Customer()
+{
+    customer.CustomerNumber = "123",
+    customer.Name = "Stefan Andersson",
+};
+
+customerConnector.Create(customer);
+
+// read a customer
+customer = customerConnector.Get("123");
+
+// update a customer
+customer.Name = "Stefan Karlsson";
+customerConnector.Update(customer);
+
+// delete a customer
+customerConnector.Delete("123");
+```
+
+
+# Search
+
+Fortnox defines several parameters to filter and limit the list of retrieved entities for each resource endpoint. In SDK, they are aggregated to **Search** classes. Some parameters are common (e.g. Limit, Offset, Page, SortOrder), but unfortunately it is not 100% guaranteed to work for all of the endpoints due to server side inconsistency and limited documentation.
+
+```csharp
+var searchSettings = new CustomerSearch()
+{
+    //limit page size to 50
+    Limit = 50,
+
+    //select page
+    Page = 1, //by default
+
+    // sort
+    SortBy = Sort.By.Customer.CustomerNumber,
+    SortOrder = Sort.Order.Descending,
+
+    // do only incorporate modified in last week
+    LastModified = DateTime.Now.AddDays(-7),
+
+    // narrow by name
+    Name = "Stefan"
+};
+
+// get a list of customers with meta-data
+var customers = customerConnector.Find(searchSettings);
+
+foreach (var item in customers.Entities)
+{
+    // please note that this is a subset and not a full customer entity
+    // however you can always get the full entity using the connector's Get method if needed
+    Console.WriteLine(item.CustomerNumber);
+}
+
+```
+
+The result of Find method is usually collection with metadata.
+The metadata provides information about the current and total pages.
 
 
 # Exception handling
@@ -85,73 +169,7 @@ try
 }
 catch (Exception ex)
 {
-	// do something
-	Console.WriteLine(ex.Message);
+    // do something
+    Console.WriteLine(ex.Message);
 }
 ```
-
-# Connector, entity and subset
-
-The package is generally built upon **connectors**, **entities** and **subsets**, where connector provides methods to handle resources in form of entities and subsets.
-**Search** data objects were added to aggregate filters and settings for Find methods.
-
-# Crud
-
-```csharp
-// create a customer
-var customer = new Customer()
-{
-	customer.CustomerNumber = "123",
-	customer.Name = "Stefan Andersson",
-};
-
-customerConnector.Create(customer);
-
-// read a customer
-customer = customerConnector.Get("123");
-
-// update a customer
-customer.Name = "Stefan Karlsson";
-customerConnector.Update(customer);
-
-// delete a customer
-customerConnector.Delete("123");
-```
-# Search
-
-Fortnox defines several parameters to filter and limit the list of retrieved entities for each resource endpoint. In SDK, they are aggregated to **Search** classes. Some parameters are common (e.g. Limit, Offset, Page, SortOrder), but unfortunately it is not 100% guaranteed to work for all of the endpoints due to server side inconsistency and limited documentation.
-
-```csharp
-var searchSettings = new CustomerSearch()
-{
-	//limit page size to 50
-	Limit = 50,
-
-	//select page
-	Page = 1, //by default
-
-	// sort
-	SortBy = Sort.By.Customer.CustomerNumber,
-	SortOrder = Sort.Order.Descending,
-
-	// do only incorporate modified in last week
-	LastModified = DateTime.Now.AddDays(-7),
-
-	// narrow by name
-	Name = "Stefan"
-};
-
-// get a list of customers with meta-data
-var customers = customerConnector.Find(searchSettings);
-
-foreach (var item in customers.Entities)
-{
-	// please note that this is a subset and not a full customer entity
-	// however you can always get the full entity using the connector's Get method if needed
-	Console.WriteLine(item.CustomerNumber);
-}
-
-```
-
-The result of Find method is usually collection with metadata.
-The metadata provides information about the current and total pages.
