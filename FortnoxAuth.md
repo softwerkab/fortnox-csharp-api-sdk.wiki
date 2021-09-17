@@ -1,4 +1,4 @@
-#### StaticToken Auth
+## StaticToken Auth
 
 You first need to obtain **API-code** (authorization code) by enabling your app (integration) in the end-user Fortnox portal.
 The **API-code** can then be easily exchanged for the non-expiring **access-token**. 
@@ -11,13 +11,15 @@ var authWorkflow = fortnoxAuthClient.StaticTokenAuthWorkflow;
 var accessToken = authWorkflow.GetToken(authorizationCode, clientSecret);
 ```
 
-Both API-code and AccessToken obtained this way has GUID format, e.g. `e9e0d701-ef0b-4f3d-b8a5-21294de94c57`.
-*Important*: AccessToken is never expiring
+Both API-code and access token obtained this way has GUID format, e.g. `e9e0d701-ef0b-4f3d-b8a5-21294de94c57`.
+*Important*: the access token does never expire.
+
+⚠️ 2021-12-09: End of life for the existing authorization flow with long-lived access tokens. All integrations must use the OAuth2 Authorization Code Flow with expiring access tokens.
 
 
-#### Standard (OAuth2) Auth
+## Standard (OAuth2) Auth
 
-This auth workflow is more complex, however, it is more secure and commonly used for all types of integrations on web.
+This auth workflow is more complex, however, it is more secure and commonly used for all types of integrations on the web.
 Please read the basics about OAuth2 [here](https://aaronparecki.com/oauth-2-simplified/)
 
 Since this workflow requires web app and browser interaction, it can not be fully supported through SDK.
@@ -30,7 +32,7 @@ var fortnoxAuthClient = new FortnoxAuthClient();
 var authWorkflow = fortnoxAuthClient.StandardAuthWorkflow;
 ```
 
-1) Build the activation URI. This will create the URI which the end-user should be redirect to in order to initialize the oauth workflow.
+1) Build the activation URI. This will create the URI which the end-user should be redirect to in order to initialize the OAuth workflow.
 
 ```csharp
 var authUri = authWorkflow.BuildAuthUri(clientId, scopes, state, redirectUri);
@@ -50,11 +52,11 @@ var accessToken = tokenInfo.AccessToken;
 var refreshToken = tokenInfo.RefreshToken;
 ```
 
-The AccessToken retrieved this way has JWT format. It can be decoded to retrieve some meta-information, for instance its expiration date.
+The access token retrieved this way has [JWT](https://jwt.io/) format. It can be decoded to retrieve some metadata, for instance its expiration date.
 
-##### Remarks
+## Remarks
 
-You can inject your own `HttpClient` to `FortnoxAuthClient` through constructor or property. By doing this, you can handle the low-level connection settings or inject a connection mock.
+You can inject your own `HttpClient` to `FortnoxAuthClient` through the constructor or a property. By doing this, you can handle the low-level connection settings or inject a connection mock.
 
 ```csharp
 var customHttpClient = new HttpClient()
