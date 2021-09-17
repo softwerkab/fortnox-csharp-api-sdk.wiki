@@ -8,7 +8,7 @@ The exchange can be done easily by using `FortnoxAuthClient` class.
 ```csharp
 var fortnoxAuthClient = new FortnoxAuthClient();
 var authWorkflow = fortnoxAuthClient.StaticTokenAuthWorkflow;
-var accessToken = authWorkflow.GetToken(authorizationCode, clientSecret);
+var accessToken = await authWorkflow.GetTokenAsync(authorizationCode, clientSecret);
 ```
 
 Both API-code and access token obtained this way has GUID format, e.g. `e9e0d701-ef0b-4f3d-b8a5-21294de94c57`.
@@ -40,14 +40,14 @@ var authUri = authWorkflow.BuildAuthUri(clientId, scopes, state, redirectUri);
 
 2) Exchange authorization-code for access-token and refresh-token
 ```csharp
-var tokenInfo = authWorkflow.GetToken(authorizationCode, clientId, clientSecret, redirectUri);
+var tokenInfo = await authWorkflow.GetTokenAsync(authorizationCode, clientId, clientSecret, redirectUri);
 var accessToken = tokenInfo.AccessToken;
 var refreshToken = tokenInfo.RefreshToken;
 ```
 
 3) Exchange refresh-token for new access-token and refresh-token
 ```csharp
-var tokenInfo = authWorkflow.RefreshToken(refreshToken, clientId, clientSecret);
+var tokenInfo = await authWorkflow.RefreshTokenAsync(refreshToken, clientId, clientSecret);
 var accessToken = tokenInfo.AccessToken;
 var refreshToken = tokenInfo.RefreshToken;
 ```
