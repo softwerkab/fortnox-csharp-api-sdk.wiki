@@ -61,11 +61,11 @@ var fortnoxClient = new FortnoxClient(authorization, customHttpClient);
 By default, the `FortnoxClient` is throttling the requests to not trigger the API rate limit and avoid the TooManyRequest error. Basically, the client executes only 4 requests per second. This can be turned off by an additional parameter in the constructor.
 
 ```csharp
-var fortnoxClient = new FortnoxClient(authorization, false)
+var fortnoxClient = new FortnoxClient(authorization, useRateLimiter: false)
 ```
 or 
 ```csharp
-var fortnoxClient = new FortnoxClient(authorization, yourhttpClient, false)
+var fortnoxClient = new FortnoxClient(authorization, yourhttpClient, useRateLimiter: false)
 ```
 
 #### Security
