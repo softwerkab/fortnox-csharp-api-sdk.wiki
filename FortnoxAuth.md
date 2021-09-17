@@ -1,7 +1,7 @@
 ## StaticToken Auth
 
 You first need to obtain **API-code** (authorization code) by enabling your app (integration) in the end-user Fortnox portal.
-The **API-code** can then be easily exchanged for the non-expiring **access-token**. 
+The **API-code** can then be easily exchanged for the non-expiring **access token**. 
 
 The exchange can be done easily by using `FortnoxAuthClient` class.
 
@@ -19,10 +19,10 @@ Both API-code and access token obtained this way has GUID format, e.g. `e9e0d701
 
 ## Standard (OAuth2) Auth
 
-This auth workflow is more complex, however, it is more secure and commonly used for all types of integrations on the web.
-Please read the basics about OAuth2 [here](https://aaronparecki.com/oauth-2-simplified/)
+This authorization workflow is more complex, however, it is more secure and commonly used for all types of integrations on the web.
+Please read the basics about OAuth2 [here](https://aaronparecki.com/oauth-2-simplified/).
 
-Since this workflow requires web app and browser interaction, it can not be fully supported through SDK.
+Since this authorization workflow requires web app and browser interaction, it can not be fully supported through SDK.
 However, the SDK provides helper methods to hide the protocol details.
 
 To access these helper methods, simply create the `FortnoxAuthClient` class.
@@ -32,7 +32,7 @@ var fortnoxAuthClient = new FortnoxAuthClient();
 var authWorkflow = fortnoxAuthClient.StandardAuthWorkflow;
 ```
 
-1) Build the activation URI. This will create the URI which the end-user should be redirect to in order to initialize the OAuth workflow.
+1) Build the activation URL. This will create the URL which the end-user should be redirected to in order to initialize the OAuth workflow.
 
 ```csharp
 var authUri = authWorkflow.BuildAuthUri(clientId, scopes, state, redirectUri);
@@ -61,8 +61,8 @@ You can inject your own `HttpClient` to `FortnoxAuthClient` through the construc
 ```csharp
 var customHttpClient = new HttpClient()
 {
-	Timeout = TimeSpan.FromSeconds(10)
-    // Other http client configuration //
+    Timeout = TimeSpan.FromSeconds(10)
+    // Other HTTP client configuration...
 };
 
 var fortnoxAuthClient = new FortnoxAuthClient(authorization, customHttpClient);
