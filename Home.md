@@ -2,9 +2,7 @@
 We recommend and support installation as NuGet package. For more information and help about NuGet and installation please visit https://www.nuget.org/.
 
 * Install NuGet package Fortnox.NET.SDK in Visual Studio
-
 * PM> Install-Package Fortnox.NET.SDK
-
 
 NuGet Link - https://www.nuget.org/packages/Fortnox.NET.SDK/
 
@@ -15,7 +13,6 @@ SDK is implemented with **.NET Standard 2.0**
 Minimal prerequisites are **.NET Framework 4.6.1** or **.NET Core 2.0**
 
 Check compatibility table for more details - https://docs.microsoft.com/en-us/dotnet/standard/net-standard
-
 
 
 # Connection
@@ -94,17 +91,17 @@ var customer = new Customer()
     customer.Name = "Stefan Andersson",
 };
 
-customerConnector.Create(customer);
+await customerConnector.CreateAsync(customer);
 
 // read a customer
-customer = customerConnector.Get("123");
+customer = await customerConnector.GetAsync("123");
 
 // update a customer
 customer.Name = "Stefan Karlsson";
-customerConnector.Update(customer);
+await customerConnector.UpdateAsync(customer);
 
 // delete a customer
-customerConnector.Delete("123");
+await customerConnector.DeleteAsync("123");
 ```
 
 
@@ -133,7 +130,7 @@ var searchSettings = new CustomerSearch()
 };
 
 // Get a list of customers with metadata
-var customers = customerConnector.Find(searchSettings);
+var customers = await customerConnector.FindAsync(searchSettings);
 
 foreach (var item in customers.Entities)
 {
@@ -162,7 +159,7 @@ Customer customer;
 
 try
 {
-    customer = customerConnector.Get("1234");
+    customer = await customerConnector.GetAsync("1234");
 }
 catch (Exception ex)
 {
