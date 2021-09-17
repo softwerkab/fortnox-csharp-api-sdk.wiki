@@ -12,28 +12,25 @@ NuGet Link - https://www.nuget.org/packages/Fortnox.NET.SDK/
 # Prerequisites
 SDK is implemented with **.NET Standard 2.0**
 
-Minimal prerequisites are are **.NET Framework 4.6.1** or **.Net Core 2.0**
+Minimal prerequisites are **.NET Framework 4.6.1** or **.NET Core 2.0**
 
 Check compatibility table for more details - https://docs.microsoft.com/en-us/dotnet/standard/net-standard
 
 
 
 # Connection
-In order to connect to the main API you will need an **access-token**. In case of old auth workflow, a **client-secret** is also required.
+In order to connect to the main API you will need an **access-token**. In case of the old auth workflow, a **client-secret** is also required.
 
 The **client-secret** is provided to you when you create an app in your Fortnox developer portal. In order to get the **access-token**, you need to follow the activation / authentication worfklow.
 
-There are currently two auth workflows.
+There are currently two authentication workflows.
 
-- **StaticToken Auth** - legacy workflow, valid only for unpublished apps. Requires one time setup and resulting with never-expiring *GUID* access token
-- **Standard Auth** - standard OAuth2 workflow. More secure. Requires a simple web-server for end-user interaction and resulting in JWT access token and refresh token. 
+- **StaticToken Auth** - legacy workflow, valid only for unpublished apps. Requires one-time setup and resulting with never-expiring *GUID* access token
+- **Standard Auth** - standard OAuth2 workflow. More secure. Requires a simple web server for end-user interaction and resulting in a JWT access token and a refresh token. 
 
-For more details about these workflows, check [Fortnox Auth](FortnoxAuth)
+For more details about these workflows, see [Fortnox Auth](FortnoxAuth).
 
-
-
-Once the access-token is retrieved, the `FortnoxClient` is used as an entry point for all the requests. It serves as a factory for creating connectors to specific resource. The connectors can be accessed simply by a property.
-
+Once the access token is retrieved, the `FortnoxClient` is used as an entry point for all the requests. It serves as a factory for creating connectors to specific resources. The connectors can be accessed simply by a property.
 
 1) Wrap the credentials to an authorization class, depending on which authorization workflow you are using.
 
@@ -58,13 +55,13 @@ You can inject your own `HttpClient` to `FortnoxClient` through constructor or p
 var customHttpClient = new HttpClient()
 {
     Timeout = TimeSpan.FromSeconds(10)
-    // Other http client configuration //
+    // Other HTTP client configuration...
 };
 
 var fortnoxClient = new FortnoxClient(authorization, customHttpClient);
 ```
 
-By default, the `FortnoxClient` is throttling the requests to not trigger the API rate limit and avoid TooManyRequest error. Basically, the client executes only 4 requests per second. This can be turned off by an additional parameter in the constructor
+By default, the `FortnoxClient` is throttling the requests to not trigger the API rate limit and avoid the TooManyRequest error. Basically, the client executes only 4 requests per second. This can be turned off by an additional parameter in the constructor.
 
 ```csharp
 var fortnoxClient = new FortnoxClient(authorization, false)
@@ -78,7 +75,7 @@ var fortnoxClient = new FortnoxClient(authorization, yourhttpClient, false)
 
 Fortnox requires TLS protocol version 1.2+
 
-By default, SDK should use this protocol as well. If the connection can not be established, check the `ServicePointManager.SecurityProtocol`. It should contain the `Tls12` or a `SystemDefault` value.
+By default, the SDK should use this protocol as well. If the connection can not be established, check the `ServicePointManager.SecurityProtocol`. It should contain the `Tls12` or a `SystemDefault` value.
 
 
 # Structure
@@ -113,41 +110,41 @@ customerConnector.Delete("123");
 
 # Search
 
-Fortnox defines several parameters to filter and limit the list of retrieved entities for each resource endpoint. In SDK, they are aggregated to **Search** classes. Some parameters are common (e.g. Limit, Offset, Page, SortOrder), but unfortunately it is not 100% guaranteed to work for all of the endpoints due to server side inconsistency and limited documentation.
+Fortnox defines several parameters to filter and limit the list of retrieved entities for each resource endpoint. In SDK, they are aggregated to **Search** classes. Some parameters are common (e.g. Limit, Offset, Page, SortOrder), but unfortunately it is not 100% guaranteed to work for all of the endpoints due to server-side inconsistency and limited documentation.
 
 ```csharp
 var searchSettings = new CustomerSearch()
 {
-    //limit page size to 50
+    // Limit the page size to 50
     Limit = 50,
 
-    //select page
-    Page = 1, //by default
+    // Select page
+    Page = 1, // by default
 
-    // sort
+    // Sort
     SortBy = Sort.By.Customer.CustomerNumber,
     SortOrder = Sort.Order.Descending,
 
-    // do only incorporate modified in last week
+    // Do only incorporate modified in last week
     LastModified = DateTime.Now.AddDays(-7),
 
-    // narrow by name
+    // Narrow by name
     Name = "Stefan"
 };
 
-// get a list of customers with meta-data
+// Get a list of customers with metadata
 var customers = customerConnector.Find(searchSettings);
 
 foreach (var item in customers.Entities)
 {
-    // please note that this is a subset and not a full customer entity
+    // Please note that this is a subset and not a full customer entity
     // however you can always get the full entity using the connector's Get method if needed
     Console.WriteLine(item.CustomerNumber);
 }
 
 ```
 
-The result of Find method is usually collection with metadata.
+The result of the Find method is usually a collection with metadata.
 The metadata provides information about the current and total pages.
 
 
