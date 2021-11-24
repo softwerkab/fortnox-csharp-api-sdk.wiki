@@ -32,7 +32,7 @@ Once the access token is retrieved, the `FortnoxClient` is used as an entry poin
 1) Wrap the credentials to an authorization class, depending on which authorization workflow you are using.
 
 ```csharp
-var authorization = new StaticAuth("your_static_accesstoken", "your_client_secret");
+var authorization = new StaticTokenAuth("your_static_accesstoken", "your_client_secret");
 ```
 or
 ```csharp
