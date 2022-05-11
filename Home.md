@@ -87,8 +87,8 @@ The package is generally built upon **connectors**, **entities** and **subsets**
 // create a customer
 var customer = new Customer()
 {
-    customer.CustomerNumber = "123",
-    customer.Name = "Stefan Andersson",
+    CustomerNumber = "123",
+    Name = "Stefan Andersson",
 };
 
 await customerConnector.CreateAsync(customer);
