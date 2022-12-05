@@ -1,22 +1,3 @@
-## StaticToken Auth
-
-You first need to obtain **API-code** (authorization code) by enabling your app (integration) in the end-user Fortnox portal.
-The **API-code** can then be easily exchanged for the non-expiring **access token**. 
-
-The exchange can be done easily by using `FortnoxAuthClient` class.
-
-```csharp
-var fortnoxAuthClient = new FortnoxAuthClient();
-var authWorkflow = fortnoxAuthClient.StaticTokenAuthWorkflow;
-var accessToken = await authWorkflow.GetTokenAsync(authorizationCode, clientSecret);
-```
-
-Both API-code and access token obtained this way has GUID format, e.g. `e9e0d701-ef0b-4f3d-b8a5-21294de94c57`.
-*Important*: the access token does never expire.
-
-⚠️ 2021-12-09: End of life for the existing authorization flow with long-lived access tokens. All integrations must use the OAuth2 Authorization Code Flow with expiring access tokens.
-
-
 ## Standard (OAuth2) Auth
 
 This authorization workflow is more complex, however, it is more secure and commonly used for all types of integrations on the web.
@@ -53,6 +34,24 @@ var refreshToken = tokenInfo.RefreshToken;
 ```
 
 The access token retrieved this way has [JWT](https://jwt.io/) format. It can be decoded to retrieve some metadata, for instance its expiration date.
+
+## StaticToken Auth
+
+You first need to obtain **API-code** (authorization code) by enabling your app (integration) in the end-user Fortnox portal.
+The **API-code** can then be easily exchanged for the non-expiring **access token**. 
+
+The exchange can be done easily by using `FortnoxAuthClient` class.
+
+```csharp
+var fortnoxAuthClient = new FortnoxAuthClient();
+var authWorkflow = fortnoxAuthClient.StaticTokenAuthWorkflow;
+var accessToken = await authWorkflow.GetTokenAsync(authorizationCode, clientSecret);
+```
+
+Both API-code and access token obtained this way has GUID format, e.g. `e9e0d701-ef0b-4f3d-b8a5-21294de94c57`.
+*Important*: the access token does never expire.
+
+⚠️ 2021-12-09: End of life for the existing authorization flow with long-lived access tokens. All integrations must use the OAuth2 Authorization Code Flow with expiring access tokens.
 
 ## Remarks
 
