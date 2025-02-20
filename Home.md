@@ -23,9 +23,11 @@ The **client-secret** is provided to you when you create an app in your Fortnox 
 There are currently two authentication workflows.
 
 - **StaticToken Auth** - legacy workflow, valid only for unpublished apps. Requires one-time setup and resulting with never-expiring *GUID* access token
-- **Standard Auth** - standard OAuth2 workflow. More secure. Requires a simple web server for end-user interaction and resulting in a JWT access token and a refresh token. 
+- **Standard Auth** - standard OAuth2 workflow. More secure. Requires a simple web server for end-user interaction and resulting in a JWT access token and a refresh token. The OAuth2 workflow requires the user to have a Fortnox account to authorize the integration.
 
-For more details about these workflows, see [Fortnox Auth](FortnoxAuth).
+For more details about these workflows, see [Fortnox Auth](https://www.fortnox.se/developer/authorization).
+> [!NOTE]
+> The StaticToken Auth workflow is obsolete and will completely stop working after the 30th of April 2025.
 
 Once the access token is retrieved, the `FortnoxClient` is used as an entry point for all the requests. It serves as a factory for creating connectors to specific resources. The connectors can be accessed simply by a property.
 
@@ -108,6 +110,8 @@ await customerConnector.DeleteAsync("123");
 # Search
 
 Fortnox defines several parameters to filter and limit the list of retrieved entities for each resource endpoint. In SDK, they are aggregated to **Search** classes. Some parameters are common (e.g. Limit, Offset, Page, SortOrder), but unfortunately it is not 100% guaranteed to work for all of the endpoints due to server-side inconsistency and limited documentation.
+
+Note: if you would like to avoid working with pages when fetching data, you can use `Limit = ApiConstants.Unlimited`. This will make the SDK fetch all pages one by one before combining them into one single result set for you to use.
 
 ```csharp
 var searchSettings = new CustomerSearch()
