@@ -70,15 +70,21 @@ or
 var fortnoxClient = new FortnoxClient(authorization, yourhttpClient, useRateLimiter: false)
 ```
 
-By default, the `FortnoxClient` will use HTTP/2 for all API requests instead of `HttpClient`'s default which is HTTP/1.1. This can be turned off by an additional parameter in the constructor.
+By default, the `FortnoxAuthClient` and `FortnoxClient` will use HTTP/2 for all API requests instead of `HttpClient`'s default which is HTTP/1.1. This can be turned off by an additional parameter in the constructor.
  (Note: Setting the `DefaultRequestVersion` on your own `HttpClient` will have no effect on the version used by the requests, since the `HttpClient.SendAsync()` function [is not affected by this setting](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient.defaultrequestversion?view=net-8.0#remarks).)
 
 ```csharp
-var fortnoxClient = new FortnoxClient(authorization, useHttp2: false)
+var fortnoxAuthClient = new FortnoxAuthClient(useHttp2: false);
+// auth logic...
+
+var fortnoxClient = new FortnoxClient(authorization, useHttp2: false);
 ```
 or 
 ```csharp
-var fortnoxClient = new FortnoxClient(authorization, yourhttpClient, useHttp2: false)
+var fortnoxAuthClient = new FortnoxAuthClient(yourhttpClient, useHttp2: false);
+// auth logic...
+
+var fortnoxClient = new FortnoxClient(authorization, yourhttpClient, useHttp2: false);
 ```
 
 #### Security
