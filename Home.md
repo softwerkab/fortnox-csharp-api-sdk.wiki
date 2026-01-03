@@ -15,19 +15,49 @@ Minimal prerequisites are **.NET Framework 4.6.1** or **.NET Core 2.0**
 Check compatibility table for more details - https://docs.microsoft.com/en-us/dotnet/standard/net-standard
 
 
-# Connection
+# Connection / Auth
 In order to connect to the main API you will need an **access-token**. In case of the old auth workflow, a **client-secret** is also required.
 
 The **client-secret** is provided to you when you create an app in your Fortnox developer portal. In order to get the **access-token**, you need to follow the activation / authentication worfklow.
 
-There are currently two authentication workflows.
-
-- **StaticToken Auth** - legacy workflow, valid only for unpublished apps. Requires one-time setup and resulting with never-expiring *GUID* access token
-- **Standard Auth** - standard OAuth2 workflow. More secure. Requires a simple web server for end-user interaction and resulting in a JWT access token and a refresh token. The OAuth2 workflow requires the user to have a Fortnox account to authorize the integration.
-
+There are currently two authentication workflows. 
 For more details about these workflows, see [Fortnox Auth](https://www.fortnox.se/developer/authorization).
+
+### 1. StaticToken Auth
+Legacy workflow, valid only for unpublished apps. Requires one-time setup and resulting with never-expiring *GUID* access token.
+
+```csharp
+var fortnoxAuthClient = new FortnoxAuthClient();
+var authWorkflow = fortnoxAuthClient.StaticTokenAuthWorkflow;
+var token = await authWorkflow.GetTokenAsync("your_authorization_code", "your_client_secret");
+```
+
 > [!NOTE]
-> The StaticToken Auth workflow is obsolete and will completely stop working after the 30th of April 2025.
+> The StaticToken Auth workflow is obsolete and is no longer usable.
+
+### 2. Standard Auth
+Standard OAuth2 workflow ([authorization code flow](https://datatracker.ietf.org/doc/html/rfc6749#section-4.1)).
+Requires a simple web server for end-user interaction and resulting in a JWT access-token and a refresh-token. The OAuth2 workflow requires the user to have a Fortnox account to authorize the integration initially. 
+
+```csharp
+var fortnoxAuthClient = new FortnoxAuthClient();
+var authWorkflow = fortnoxAuthClient.StandardAuthWorkflow;
+var token = await authWorkflow.GetTokenAsync("your_authorization_code", "your_client_id", "your_client_secret", "your_redirect_uri");
+```
+
+After the integration has been authorized, a new access token can be requested without additional user interaction. Fortnox currently supports two ways of retrieving new access tokens.
+
+**Refresh token** (valid for 45 days):
+```csharp
+var token = await authWorkflow.RefreshTokenAsync("your_refresh_token", "your_client_id", "your_client_secret");
+```
+or **Client credentials** (only for service accounts, [more info here](https://www.fortnox.se/developer/blog/say-goodbye-to-refresh-tokens-)):
+```csharp
+var token = await authWorkflow.GetTokenByClientCredentialsAsync("your_client_id", "your_client_secret", "your_tenant_id");
+```
+
+
+***
 
 Once the access token is retrieved, the `FortnoxClient` is used as an entry point for all the requests. It serves as a factory for creating connectors to specific resources. The connectors can be accessed simply by a property.
 
